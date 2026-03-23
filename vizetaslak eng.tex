@@ -74,82 +74,87 @@
 \setlength{\StudentMidColWidth}{0.52\TopTableWidth}
 \newlength{\StudentRightColWidth}
 \setlength{\StudentRightColWidth}{\dimexpr\TopTableWidth-\StudentLeftColWidth-\StudentMidColWidth\relax}
-\newlength{\ScoreToProgramGap}
-\setlength{\ScoreToProgramGap}{0.18cm}
-\newlength{\ProgramHeaderHeight}
-\setlength{\ProgramHeaderHeight}{0.65cm}
-\newlength{\ProgramRowHeight}
-\setlength{\ProgramRowHeight}{0.58cm}
 \newlength{\ContentTopOffset}
 \setlength{\ContentTopOffset}{\dimexpr
   \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+
-  \StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+
-  \ProgramHeaderHeight+5\ProgramRowHeight+0.6cm\relax}
+  \StudentToScoreGap+\TopRowHeight+\BotRowHeight+0.6cm\relax}
 
-% Top spacing for question pages (general info + student table only)
+% Top spacing for question pages (shared header + student table only)
 \newlength{\QuestionTopOffset}
 \setlength{\QuestionTopOffset}{\dimexpr
   \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+0.0cm\relax}
 
+% All pages share the same header block, controlled from here.
+\newcommand{\HeaderLogoPath}{logos/logoan.png}
+\newcommand{\ExamHeaderCenterText}{%
+  Faculty: Engineering\par
+  Department: \dotfill\par
+  Course Code/Name: MAT 204 Probability and Statistics for Engineers\par
+  Instructor: \dotfill}
+\newcommand{\ExamHeaderRightText}{%
+  \textbf{Exam Paper}\par
+  \textbf{MIDTERM EXAM}\par\vspace{0.15cm}
+  Date: 29/03/2026\par
+  Duration: 60 minutes}
+\newcommand{\ExamStudentIdLabel}{\textbf{Student ID}}
+\newcommand{\ExamStudentNameLabel}{\textbf{Full Name}}
+\newcommand{\ExamStudentSignatureLabel}{\textbf{Signature}}
+
+\newcommand{\DrawCommonPageHeader}{%
+  % 1-row, 3-column table
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
+    ++(0,-\FirstTableHeight);
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
+    ++(0,-\FirstTableHeight);
+
+  \node[anchor=center] at
+    (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
+    {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{\HeaderLogoPath}};
+
+  \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
+    (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
+    {\small\RaggedRight \ExamHeaderCenterText};
+
+  \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
+    (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
+    {\small \ExamHeaderRightText};
+
+  % Student information table
+  \draw[line width=0.5pt]
+    (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
+    -- ++(\TopTableWidth,0);
+
+  \node[anchor=center] at
+    (\TopTableLeft+0.5\StudentLeftColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentIdLabel};
+  \node[anchor=center] at
+    (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentNameLabel};
+  \node[anchor=center] at
+    (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentSignatureLabel};
+}
+
 \newcommand{\DrawPageTemplate}{%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.north west)}]
-    % 1-row, 3-column table
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
-      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
-
-    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
-      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
-      {\small\RaggedRight
-      Faculty: Engineering\par
-      Department: \dotfill\par
-      Course Code/Name: MAT 204 Probability and Statistics for Engineers\par
-      Instructor: \dotfill};
-
-    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
-      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
-      {\small
-      \textbf{Exam Paper}\par
-      \textbf{MIDTERM EXAM}\par\vspace{0.15cm}
-      Date: 29/03/2026\par
-      Duration: 60 minutes};
-
-    % Student information table
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
-      -- ++(\TopTableWidth,0);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\StudentLeftColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Student ID}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Full Name}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Signature}};
+      \DrawCommonPageHeader
 
     % Question/score table
     \draw[line width=0.5pt]
@@ -222,90 +227,15 @@
       -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
       {$\dfrac{}{\mathbf{100}}$};
 
-    \node[anchor=north west] at
-      (\dimexpr\TopTableLeft-0.12cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap\relax)
-      {%
-        \scriptsize
-        \renewcommand{\arraystretch}{1.9}%
-        \setlength{\tabcolsep}{2.2pt}%
-        \centering
-        \begin{tabular*}{\TopTableWidth}{@{\extracolsep{\fill}}|>{\centering\arraybackslash}m{0.9cm}|*{14}{>{\centering\arraybackslash}m{0.72cm}|}}
-        \hline
-        \textbf{P*/Q} & \textbf{1.1} & \textbf{1.2} & \textbf{2.1} & \textbf{2.2} & \textbf{2.3} & \textbf{4.1} & \textbf{5.3} & \textbf{6.3} & \textbf{7.1} & \textbf{7.2} & & & & \\ \hline
-        \textbf{1} & $\times$ & $\times$ & $-$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{2} & $\times$ & $\times$ & $\times$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{3} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{4} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{5} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \end{tabular*}%
-      };
-    \node[anchor=north east,text width=\TopTableWidth,align=left] at
-      (\dimexpr\TopTableLeft+\TopTableWidth+0.15cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+\ProgramHeaderHeight+5\ProgramRowHeight+0.42cm\relax)
-      {\scriptsize (*) For program outcomes, please refer to the file named Program Outcomes Subcomponents.};
     \end{scope}
   \end{tikzpicture}%
 }
 
-% On question pages, show only the general information and student information table
+% On question pages, show only the shared header and student information table
 \newcommand{\DrawQuestionPageTemplate}{%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.north west)}]
-    % 1-row, 3-column table (general information with white borders)
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
-      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
-
-    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
-      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
-      {\small\RaggedRight
-      Faculty: Engineering\par
-      Department: \dotfill\par
-      Course Code/Name: MAT 204 Probability and Statistics for Engineers\par
-      Instructor: \dotfill};
-
-    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
-      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
-      {\small
-      \textbf{Exam Paper}\par
-      \textbf{MIDTERM EXAM}\par\vspace{0.15cm}
-      Date: 29/03/2026\par
-      Duration: 60 minutes};
-
-    % Student information table
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
-      -- ++(\TopTableWidth,0);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\StudentLeftColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Student ID}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Full Name}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Signature}};
+      \DrawCommonPageHeader
     \end{scope}
   \end{tikzpicture}%
 }

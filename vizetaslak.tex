@@ -74,82 +74,87 @@
 \setlength{\StudentMidColWidth}{0.52\TopTableWidth}
 \newlength{\StudentRightColWidth}
 \setlength{\StudentRightColWidth}{\dimexpr\TopTableWidth-\StudentLeftColWidth-\StudentMidColWidth\relax}
-\newlength{\ScoreToProgramGap}
-\setlength{\ScoreToProgramGap}{0.18cm}
-\newlength{\ProgramHeaderHeight}
-\setlength{\ProgramHeaderHeight}{0.65cm}
-\newlength{\ProgramRowHeight}
-\setlength{\ProgramRowHeight}{0.58cm}
 \newlength{\ContentTopOffset}
 \setlength{\ContentTopOffset}{\dimexpr
   \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+
-  \StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+
-  \ProgramHeaderHeight+5\ProgramRowHeight+0.6cm\relax}
+  \StudentToScoreGap+\TopRowHeight+\BotRowHeight+0.6cm\relax}
 
-% Soru sayfalari icin ust bosluk (sadece genel bilgi + ogrenci tablosu)
+% Soru sayfalari icin ust bosluk (sadece ortak ust yazi + ogrenci tablosu)
 \newlength{\QuestionTopOffset}
 \setlength{\QuestionTopOffset}{\dimexpr
   \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+0.0cm\relax}
 
+% Tum sayfalardaki ortak ust yazi bu bloktan kontrol edilir.
+\newcommand{\HeaderLogoPath}{logos/logoan.png}
+\newcommand{\ExamHeaderCenterText}{%
+  Fakülte: Mühendislik\par
+  Bölüm: \dotfill\par
+  Ders Kodu/İsmi: MAT 205 Mühendisler için Olasılık ve İstatistik\par
+  Öğretim Elemanı: \dotfill}
+\newcommand{\ExamHeaderRightText}{%
+  \textbf{Sınav Evrakı}\par
+  \textbf{ARA SINAV}\par\vspace{0.15cm}
+  Tarih: 29/03/2026\par
+  Süre: 60 dakika}
+\newcommand{\ExamStudentNoLabel}{\textbf{Öğrenci No}}
+\newcommand{\ExamStudentNameLabel}{\textbf{Öğrenci Adı-Soyadı}}
+\newcommand{\ExamStudentSignatureLabel}{\textbf{İmza}}
+
+\newcommand{\DrawCommonPageHeader}{%
+  % 1 satir 3 sutun tablo
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
+    ++(0,-\FirstTableHeight);
+  \draw[line width=0.4pt,draw=white]
+    (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
+    ++(0,-\FirstTableHeight);
+
+  \node[anchor=center] at
+    (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
+    {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{\HeaderLogoPath}};
+
+  \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
+    (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
+    {\small\RaggedRight \ExamHeaderCenterText};
+
+  \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
+    (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
+    {\small \ExamHeaderRightText};
+
+  % Ogrenci bilgi tablosu
+  \draw[line width=0.5pt]
+    (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+    -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+  \draw[line width=0.5pt]
+    (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
+    -- ++(\TopTableWidth,0);
+
+  \node[anchor=center] at
+    (\TopTableLeft+0.5\StudentLeftColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentNoLabel};
+  \node[anchor=center] at
+    (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentNameLabel};
+  \node[anchor=center] at
+    (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
+    -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+    {\small \ExamStudentSignatureLabel};
+}
+
 \newcommand{\DrawPageTemplate}{%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.north west)}]
-    % 1 satir 3 sutun tablo
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
-      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
-
-    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
-      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
-      {\small\RaggedRight
-      Fakülte: Mühendislik\par
-      Bölüm: \dotfill\par
-      Ders Kodu/İsmi: MAT 204 Mühendisler için Olasılık ve İstatistik\par
-      Öğretim Elemanı: \dotfill};
-
-    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
-      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
-      {\small
-      \textbf{Sınav Evrakı}\par
-      \textbf{ARA SINAV}\par\vspace{0.15cm}
-      Tarih: 29/03/2026\par
-      Süre: 60 dakika};
-
-    % Ogrenci bilgi tablosu
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
-      -- ++(\TopTableWidth,0);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\StudentLeftColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Öğrenci No}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Öğrenci Adı-Soyadı}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{İmza}};
+      \DrawCommonPageHeader
 
     % Sorular/notlar tablosu
     \draw[line width=0.5pt]
@@ -223,90 +228,15 @@
       -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
       {$\dfrac{}{\mathbf{100}}$};
 
-    \node[anchor=north west] at
-      (\dimexpr\TopTableLeft-0.12cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap\relax)
-      {%
-        \scriptsize
-        \renewcommand{\arraystretch}{1.9}%
-        \setlength{\tabcolsep}{2.2pt}%
-        \centering
-        \begin{tabular*}{\TopTableWidth}{@{\extracolsep{\fill}}|>{\centering\arraybackslash}m{0.9cm}|*{14}{>{\centering\arraybackslash}m{0.72cm}|}}
-        \hline
-        \textbf{P*/S} & \textbf{1.1} & \textbf{1.2} & \textbf{2.1} & \textbf{2.2} & \textbf{2.3} & \textbf{4.1} & \textbf{5.3} & \textbf{6.3} & \textbf{7.1} & \textbf{7.2} & & & & \\ \hline
-        \textbf{1} & $\times$ & $\times$ & $-$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{2} & $\times$ & $\times$ & $\times$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{3} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{4} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \textbf{5} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
-        \end{tabular*}%
-      };
-    \node[anchor=north east,text width=\TopTableWidth,align=left] at
-      (\dimexpr\TopTableLeft+\TopTableWidth+0.15cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+\ProgramHeaderHeight+5\ProgramRowHeight+0.42cm\relax)
-      {\scriptsize (*) Program çıktıları için Program Çıktıları Alt Bileşenleri isimli dosyaya bakınız.};
     \end{scope}
   \end{tikzpicture}%
 }
 
-% Soru sayfalari icin sadece genel bilgi + ogrenci bilgi tablosu
+% Soru sayfalari icin sadece ortak ust yazi + ogrenci bilgi tablosu
 \newcommand{\DrawQuestionPageTemplate}{%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.north west)}]
-    % 1 satir 3 sutun tablo (beyaz cerceveli genel bilgi)
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-    \draw[line width=0.4pt,draw=white]
-      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
-      ++(0,-\FirstTableHeight);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
-      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
-
-    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
-      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
-      {\small\RaggedRight
-      Fakülte: Mühendislik\par
-      Bölüm: \dotfill\par
-      Ders Kodu/İsmi: MAT 204 Mühendisler için Olasılık ve İstatistik\par
-      Öğretim Elemanı: \dotfill};
-
-    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
-      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
-      {\small
-      \textbf{Sınav Evrakı}\par
-      \textbf{ARA SINAV}\par\vspace{0.15cm}
-      Tarih: 29/03/2026\par
-      Süre: 60 dakika};
-
-    % Ogrenci bilgi tablosu
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
-      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
-    \draw[line width=0.5pt]
-      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
-      -- ++(\TopTableWidth,0);
-
-    \node[anchor=center] at
-      (\TopTableLeft+0.5\StudentLeftColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Öğrenci No}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{Öğrenci Adı-Soyadı}};
-    \node[anchor=center] at
-      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
-      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
-      {\small\textbf{İmza}};
+      \DrawCommonPageHeader
     \end{scope}
   \end{tikzpicture}%
 }
