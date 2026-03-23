@@ -1,0 +1,450 @@
+\documentclass[12pt,a4paper]{exam}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{cmap}
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[english,shorthands=:!]{babel}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \usepackage[english,shorthands=:!]{babel}
+  \defaultfontfeatures{Ligatures=TeX}
+  \setmainfont{Latin Modern Roman}
+\fi
+
+\newlength{\TopPageMargin}
+\setlength{\TopPageMargin}{0.2cm}
+\usepackage[a4paper,left=1cm,right=1cm,top=\TopPageMargin,bottom=1cm]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{lipsum}
+\usepackage{xcolor}
+\printanswers
+\unframedsolutions
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\renewcommand{\questionlabel}{\textbf{\thequestion)}}
+\renewcommand{\questionshook}{%
+  \settowidth{\leftmargin}{\textbf{10)}\hskip\labelsep}%
+  \labelwidth\leftmargin
+  \advance\labelwidth-\labelsep
+}
+\renewcommand{\solutiontitle}{\noindent\textbf{Answer:}\enspace}
+
+% Measurements are kept in one place so the same top template can be used on all pages.
+\newlength{\TopTableWidth}
+\setlength{\TopTableWidth}{\dimexpr\paperwidth-2cm\relax}
+\newlength{\TopTableLeft}
+\setlength{\TopTableLeft}{1cm}
+\newlength{\TopTableTop}
+\setlength{\TopTableTop}{\TopPageMargin}
+\newlength{\FirstTableHeight}
+\setlength{\FirstTableHeight}{3.4cm}
+\newlength{\LeftColWidth}
+\setlength{\LeftColWidth}{0.26\TopTableWidth}
+\newlength{\MidColWidth}
+\setlength{\MidColWidth}{0.50\TopTableWidth}
+\newlength{\RightColWidth}
+\setlength{\RightColWidth}{\dimexpr\TopTableWidth-\LeftColWidth-\MidColWidth\relax}
+\newlength{\BetweenTablesGap}
+\setlength{\BetweenTablesGap}{1cm}
+\newlength{\HeaderToStudentGap}
+\setlength{\HeaderToStudentGap}{-0.6cm}
+\newlength{\TopRowHeight}
+\setlength{\TopRowHeight}{0.9cm}
+\newlength{\BotRowHeight}
+\setlength{\BotRowHeight}{2.2cm}
+\newlength{\StudentTableGap}
+\setlength{\StudentTableGap}{0.12cm}
+\newlength{\StudentToScoreGap}
+\setlength{\StudentToScoreGap}{0.45cm}
+\newlength{\StudentHeaderHeight}
+\setlength{\StudentHeaderHeight}{0.8cm}
+\newlength{\StudentBodyHeight}
+\setlength{\StudentBodyHeight}{1.2cm}
+\newlength{\StudentLeftColWidth}
+\setlength{\StudentLeftColWidth}{0.24\TopTableWidth}
+\newlength{\StudentMidColWidth}
+\setlength{\StudentMidColWidth}{0.52\TopTableWidth}
+\newlength{\StudentRightColWidth}
+\setlength{\StudentRightColWidth}{\dimexpr\TopTableWidth-\StudentLeftColWidth-\StudentMidColWidth\relax}
+\newlength{\ScoreToProgramGap}
+\setlength{\ScoreToProgramGap}{0.18cm}
+\newlength{\ProgramHeaderHeight}
+\setlength{\ProgramHeaderHeight}{0.65cm}
+\newlength{\ProgramRowHeight}
+\setlength{\ProgramRowHeight}{0.58cm}
+\newlength{\ContentTopOffset}
+\setlength{\ContentTopOffset}{\dimexpr
+  \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+
+  \StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+
+  \ProgramHeaderHeight+5\ProgramRowHeight+0.6cm\relax}
+
+% Top spacing for question pages (general info + student table only)
+\newlength{\QuestionTopOffset}
+\setlength{\QuestionTopOffset}{\dimexpr
+  \TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+0.0cm\relax}
+
+\newcommand{\DrawPageTemplate}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north west)}]
+    % 1-row, 3-column table
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
+      ++(0,-\FirstTableHeight);
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
+      ++(0,-\FirstTableHeight);
+
+    \node[anchor=center] at
+      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
+      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
+
+    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
+      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
+      {\small\RaggedRight
+      Faculty: Engineering\par
+      Department: \dotfill\par
+      Course Code/Name: MAT 204 Probability and Statistics for Engineers\par
+      Instructor: \dotfill};
+
+    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
+      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
+      {\small
+      \textbf{Exam Paper}\par
+      \textbf{MIDTERM EXAM}\par\vspace{0.15cm}
+      Date: 29/03/2026\par
+      Duration: 60 minutes};
+
+    % Student information table
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
+      -- ++(\TopTableWidth,0);
+
+    \node[anchor=center] at
+      (\TopTableLeft+0.5\StudentLeftColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Student ID}};
+    \node[anchor=center] at
+      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Full Name}};
+    \node[anchor=center] at
+      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Signature}};
+
+    % Question/score table
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap\relax)
+      rectangle ++(\TopTableWidth,-\dimexpr\TopRowHeight+\BotRowHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight\relax)
+      -- ++(\TopTableWidth,0);
+    \foreach \i in {1,...,6} {
+      \draw[line width=0.5pt]
+        (\TopTableLeft+\i*\TopTableWidth/7,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap\relax)
+        -- ++(0,-\dimexpr\TopRowHeight+\BotRowHeight\relax);
+    }
+
+    \node[anchor=center] at
+      (\TopTableLeft+0.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Questions}};
+    \node[anchor=center] at
+      (\TopTableLeft+1.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Q1}};
+    \node[anchor=center] at
+      (\TopTableLeft+2.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Q2}};
+    \node[anchor=center] at
+      (\TopTableLeft+3.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Q3}};
+    \node[anchor=center] at
+      (\TopTableLeft+4.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Q4}};
+    \node[anchor=center] at
+      (\TopTableLeft+5.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{Q5}};
+    \node[anchor=center] at
+      (\TopTableLeft+6.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+0.5\TopRowHeight\relax)
+      {\small\textbf{TOTAL}};
+
+    \node[anchor=south] at
+      (\TopTableLeft+0.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {\small\textbf{Scores}};
+    \node[anchor=south] at
+      (\TopTableLeft+1.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{20}}$};
+    \node[anchor=south] at
+      (\TopTableLeft+2.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{20}}$};
+    \node[anchor=south] at
+      (\TopTableLeft+3.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{20}}$};
+    \node[anchor=south] at
+      (\TopTableLeft+4.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{20}}$};
+    \node[anchor=south] at
+      (\TopTableLeft+5.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{20}}$};
+    \node[anchor=south] at
+      (\TopTableLeft+6.5*\TopTableWidth/7,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight-0.2cm\relax)
+      {$\dfrac{}{\mathbf{100}}$};
+
+    \node[anchor=north west] at
+      (\dimexpr\TopTableLeft-0.12cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap\relax)
+      {%
+        \scriptsize
+        \renewcommand{\arraystretch}{1.9}%
+        \setlength{\tabcolsep}{2.2pt}%
+        \centering
+        \begin{tabular*}{\TopTableWidth}{@{\extracolsep{\fill}}|>{\centering\arraybackslash}m{0.9cm}|*{14}{>{\centering\arraybackslash}m{0.72cm}|}}
+        \hline
+        \textbf{P*/Q} & \textbf{1.1} & \textbf{1.2} & \textbf{2.1} & \textbf{2.2} & \textbf{2.3} & \textbf{4.1} & \textbf{5.3} & \textbf{6.3} & \textbf{7.1} & \textbf{7.2} & & & & \\ \hline
+        \textbf{1} & $\times$ & $\times$ & $-$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
+        \textbf{2} & $\times$ & $\times$ & $\times$ & $\times$ & $-$ & $-$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
+        \textbf{3} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
+        \textbf{4} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
+        \textbf{5} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & & & & \\ \hline
+        \end{tabular*}%
+      };
+    \node[anchor=north east,text width=\TopTableWidth,align=left] at
+      (\dimexpr\TopTableLeft+\TopTableWidth+0.15cm\relax,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight+\StudentBodyHeight+\StudentToScoreGap+\TopRowHeight+\BotRowHeight+\ScoreToProgramGap+\ProgramHeaderHeight+5\ProgramRowHeight+0.42cm\relax)
+      {\scriptsize (*) For program outcomes, please refer to the file named Program Outcomes Subcomponents.};
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+% On question pages, show only the general information and student information table
+\newcommand{\DrawQuestionPageTemplate}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north west)}]
+    % 1-row, 3-column table (general information with white borders)
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft,-\TopTableTop) rectangle ++(\TopTableWidth,-\FirstTableHeight);
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft+\LeftColWidth,-\TopTableTop) --
+      ++(0,-\FirstTableHeight);
+    \draw[line width=0.4pt,draw=white]
+      (\TopTableLeft+\LeftColWidth+\MidColWidth,-\TopTableTop) --
+      ++(0,-\FirstTableHeight);
+
+    \node[anchor=center] at
+      (\TopTableLeft+0.5\LeftColWidth,-\dimexpr\TopTableTop+0.5\FirstTableHeight\relax)
+      {\includegraphics[width=0.99\LeftColWidth,height=2.4cm,keepaspectratio]{logos/logoan.png}};
+
+    \node[anchor=north west,text width=\dimexpr\MidColWidth-0.5cm\relax] at
+      (\TopTableLeft+\LeftColWidth+0.25cm,-\TopTableTop-0.25cm)
+      {\small\RaggedRight
+      Faculty: Engineering\par
+      Department: \dotfill\par
+      Course Code/Name: MAT 204 Probability and Statistics for Engineers\par
+      Instructor: \dotfill};
+
+    \node[anchor=north east,text width=\dimexpr\RightColWidth-0.5cm\relax,align=right] at
+      (\TopTableLeft+\TopTableWidth-0.25cm,-\TopTableTop-0.25cm)
+      {\small
+      \textbf{Exam Paper}\par
+      \textbf{MIDTERM EXAM}\par\vspace{0.15cm}
+      Date: 29/03/2026\par
+      Duration: 60 minutes};
+
+    % Student information table
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      rectangle ++(\TopTableWidth,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft+\StudentLeftColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap\relax)
+      -- ++(0,-\dimexpr\StudentHeaderHeight+\StudentBodyHeight\relax);
+    \draw[line width=0.5pt]
+      (\TopTableLeft,-\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+\StudentHeaderHeight\relax)
+      -- ++(\TopTableWidth,0);
+
+    \node[anchor=center] at
+      (\TopTableLeft+0.5\StudentLeftColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Student ID}};
+    \node[anchor=center] at
+      (\TopTableLeft+\StudentLeftColWidth+0.5\StudentMidColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Full Name}};
+    \node[anchor=center] at
+      (\TopTableLeft+\StudentLeftColWidth+\StudentMidColWidth+0.5\StudentRightColWidth,
+      -\dimexpr\TopTableTop+\FirstTableHeight+\HeaderToStudentGap+0.5\StudentHeaderHeight\relax)
+      {\small\textbf{Signature}};
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+\AddToShipoutPictureFG*{\DrawPageTemplate}
+
+\begin{document}
+\vspace*{\ContentTopOffset}
+
+{\small
+\vspace{0.3cm}
+\begin{center}
+\textbf{EXAM RULES}
+\end{center}
+\vspace{0.1cm}
+\noindent\textbf{Please read the exam rules below carefully and follow them completely.}
+\vspace{-0.1cm}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+    \item \textbf{Arrive on time:} Be present in the exam room before the exam begins.
+    \item \textbf{Late entry:} Students may enter the exam only within the first fifteen (15) minutes.
+    \item \textbf{Early exit:} No student may leave the room during the first thirty (30) minutes.
+    \item \textbf{Bring your ID:} Keep your student ID card or an approved identification document with you.
+    \item \textbf{Electronic devices are prohibited:} Calculators, phones, smart watches, earphones, and other unauthorized devices must be turned off and kept away from the desk unless explicitly permitted.
+    \item \textbf{Unauthorized materials are prohibited:} Books, notes, papers, bags, and similar items must not be on or under the desk unless permission is given.
+    \item \textbf{Follow instructions:} Obey all instructions given by the instructor and proctors.
+    \item \textbf{Communication is prohibited:} Talking, signaling, or communicating with other students in any way is forbidden.
+    \item \textbf{Exchanging materials is prohibited:} Do not borrow, lend, or exchange any materials unless permission is given.
+    \item \textbf{Cheating is prohibited:} Cheating, attempting to cheat, or displaying suspicious behavior may result in disciplinary action.
+    \item \textbf{Stop writing when time is over:} When the end of the exam is announced, stop writing immediately.
+    \item \textbf{Submit all papers:} Hand in all papers and answer sheets before leaving the room.
+    \item \textbf{Maintain silence and order:} Silence and proper conduct must be maintained throughout the exam.
+    \item \textbf{Important:} Violation of these rules may result in the exam being declared invalid and/or disciplinary action.
+\end{itemize}
+
+\vspace{0.1cm}
+\textbf{Student Declaration:} \textit{I declare that I have read, understood, and agreed to comply with the exam rules stated above.}
+
+\vspace{0.15cm}
+\hfill \textbf{Full Name:} \dotfill
+
+\vspace{0.4cm}
+\hfill \textbf{Signature:} \dotfill
+}
+
+\bigskip
+
+% ====================  QUESTION PAGES  ====================
+
+\begin{questions}
+
+\newpage
+\AddToShipoutPictureFG*{\DrawQuestionPageTemplate}
+\vspace*{\QuestionTopOffset}
+
+\question A bag contains 5 red marbles and 3 blue marbles. If 2 marbles are drawn at random from the bag, which of the following is the probability that both marbles are red?
+
+\begin{choices}
+\choice $\dfrac{3}{28}$
+\choice $\dfrac{5}{14}$
+\choice $\dfrac{10}{28}$
+\choice $\dfrac{15}{28}$
+\end{choices}
+
+\begin{solution}
+Sample answer: The correct option is the probability corresponding to choosing two red marbles by combination.
+\end{solution}
+
+\vfill
+
+% -------------------------------------------------------
+\newpage
+\AddToShipoutPictureFG*{\DrawQuestionPageTemplate}
+\vspace*{\QuestionTopOffset}
+
+\question A die is rolled twice. Which of the following statements is correct for the events "obtaining a number greater than 4 on the first roll" and "obtaining an even number on the second roll"?
+
+\begin{choices}
+\choice The events are dependent because they belong to the same die.
+\choice The events are independent because they belong to different rolls.
+\choice The events are not independent because they do not intersect.
+\choice It cannot be determined; additional information is required.
+\end{choices}
+
+\begin{solution}
+Sample answer: The correct option is the one stating that the events occur on different rolls.
+\end{solution}
+
+\vfill
+
+% -------------------------------------------------------
+\newpage
+\AddToShipoutPictureFG*{\DrawQuestionPageTemplate}
+\vspace*{\QuestionTopOffset}
+
+\question There are 30 students in a class. Eighteen students have taken mathematics, and 12 students have taken physics. There are 6 students who have taken both courses. Find the probability that a randomly selected student has taken at least one of these courses.
+
+\begin{solution}
+Sample answer: Use the inclusion-exclusion principle to find the number of students who have taken at least one course, then divide by 30.
+\end{solution}
+
+\vfill
+
+% -------------------------------------------------------
+\newpage
+\AddToShipoutPictureFG*{\DrawQuestionPageTemplate}
+\vspace*{\QuestionTopOffset}
+
+\question In a factory, 3\% of the products are defective. Which of the following expressions gives the probability that at least one of 10 randomly selected products is defective?
+
+\begin{choices}
+\choice $(0.03)^{10}$
+\choice $1-(0.97)^{10}$
+\choice $1-(0.03)^{10}$
+\choice $(0.97)^{10}$
+\end{choices}
+
+\begin{solution}
+Sample answer: The correct option is obtained by subtracting the probability that all products are non-defective from 1.
+\end{solution}
+
+\vfill
+
+% -------------------------------------------------------
+\newpage
+\AddToShipoutPictureFG*{\DrawQuestionPageTemplate}
+\vspace*{\QuestionTopOffset}
+
+\question The probability density function of a continuous random variable is given by
+\[
+f(x)=\begin{cases} cx^{2}, & 0\le x\le 2,\\ 0, & \text{otherwise.}\end{cases}
+\]
+Find the constant $c$ and the probability $P(1\le X\le 2)$.
+
+\begin{solution}
+Sample answer: First find $c$ by setting the total probability equal to 1, then integrate over the required interval.
+\end{solution}
+
+\vfill
+
+\end{questions}
+
+\end{document}
